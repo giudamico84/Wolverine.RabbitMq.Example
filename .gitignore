@@ -1,0 +1,11 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/src/Wolverine.RabbitMq.Common/bin/Debug/net10.0
+/src/.vs/Wolverine.RabbitMq.Example.slnx
+/src/Wolverine.RabbitMq.Common/obj
+/src/Wolverine.RabbitMq.Consumer/bin/Debug/net10.0
+/src/Wolverine.RabbitMq.Consumer/obj
+/src/Wolverine.RabbitMq.Publisher/bin/Debug/net10.0
+/src/Wolverine.RabbitMq.Publisher/obj
