@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "Wolverine.RabbitMq.Publisher\\Wolverine.RabbitMq.Publisher.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "Wolverine.RabbitMq.Consumer\\Wolverine.RabbitMq.Consumer.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
