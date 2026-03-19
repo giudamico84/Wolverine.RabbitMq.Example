@@ -1,15 +1,15 @@
 ﻿using Microsoft.Extensions.Logging;
-using Rebus.Bus;
 using System.CommandLine;
+using Wolverine;
 
 namespace Wolverine.RabbitMq.Publisher.Commands
 {
     public class PublishCriticalEventCommand : Command
     {
-        private readonly IBus _bus;
+        private readonly IMessageBus _bus;
         private readonly ILogger<PublishCriticalEventCommand> _logger;
 
-        public PublishCriticalEventCommand(IBus bus, ILogger<PublishCriticalEventCommand> logger) : base("publish-critical-event", "Publishes a CriticalEvent to RabbitMQ")
+        public PublishCriticalEventCommand(IMessageBus bus, ILogger<PublishCriticalEventCommand> logger) : base("publish-critical-event", "Publishes a CriticalEvent to RabbitMQ")
         {
             _bus = bus;
             _logger = logger;
@@ -29,8 +29,8 @@ namespace Wolverine.RabbitMq.Publisher.Commands
                     Description = $"Hello RabbitMQ {i}"
                 };
 
-                await _bus.Send(message);
-                _logger.LogInformation("Send CriticalEvent {Id} with description '{Description}'", message.Id, message.Description);
+                await _bus.PublishAsync(message);
+                _logger.LogInformation("Published CriticalEvent {Id} with description '{Description}'", message.Id, message.Description);
 
                 await Task.Delay(TimeSpan.FromSeconds(1)); // Simulate some delay between messages
             }

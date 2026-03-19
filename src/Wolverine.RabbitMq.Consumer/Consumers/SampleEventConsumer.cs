@@ -1,10 +1,9 @@
 ﻿using Microsoft.Extensions.Logging;
-using Rebus.Handlers;
 using Wolverine.RabbitMq.Common;
 
 namespace Wolverine.RabbitMq.Consumer.Consumers
 {
-    public class SampleEventConsumer : IHandleMessages<SampleEvent>
+    public class SampleEventConsumer
     {
         private readonly ILogger<SampleEventConsumer> _logger;
 

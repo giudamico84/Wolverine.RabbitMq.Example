@@ -6,12 +6,9 @@ using NLog;
 using NLog.Config;
 using NLog.Extensions.Logging;
 using NLog.Targets;
-using Rebus.Config;
 using Wolverine.RabbitMq.Consumer.Consumers;
-using Rebus.Bus;
-using Wolverine.RabbitMq.Common;
-using Rebus.Retry.Simple;
-using Rebus.Routing.TypeBased;
+using Wolverine;
+using Wolverine.RabbitMQ;
 
 // Configure NLog programmatically to log to console and file
 var nlogConfig = new LoggingConfiguration();
@@ -62,21 +59,19 @@ var host = Host.CreateDefaultBuilder()
             });
         });
 
-        services.AddRebus(cfg => cfg
-            .Transport(t => t.UseRabbitMq(configuration.GetSection("RabbitMQ:ConnectionString").Value, "rebus-rabbitmq"))
-            .Routing(r => r.TypeBased().Map<CriticalEvent>("critical-event-exchange"))
-            .Options(o => o.RetryStrategy(maxDeliveryAttempts: 5)));
+        services.AddWolverine(opts =>
+        {
+            opts.UseRabbitMq(new Uri(configuration.GetSection("RabbitMQ:ConnectionString").Value!)).AutoProvision();
 
-        services.AutoRegisterHandlersFromAssemblyOf<SampleEventConsumer>();
-        services.AutoRegisterHandlersFromAssemblyOf<SampleDelayEventConsumer>();
-        services.AutoRegisterHandlersFromAssemblyOf<CriticalEventConsumer>();
+            // Listen to queues used by the publisher
+            opts.ListenToRabbitQueue("sample-event-queue");
+            opts.ListenToRabbitQueue("sample-delay-event-queue");
+            opts.ListenToRabbitQueue("critical-event-queue");
+
+            // Discover message handlers in this assembly
+            opts.Discovery.IncludeAssembly(typeof(SampleEventConsumer).Assembly);
+        });
     })
     .Build();
-
-var bus = host.Services.GetRequiredService<IBus>();
-
-await bus.Subscribe<SampleEvent>();
-await bus.Subscribe<SampleDelayEvent>();
-await bus.Subscribe<CriticalEvent>();
 
 await host.RunAsync();

@@ -8,9 +8,9 @@ using NLog.Targets;
 using System.CommandLine;
 using Microsoft.Extensions.Hosting;
 using Wolverine.RabbitMq.Publisher.Commands;
-using Rebus.Config;
-using Rebus.Routing.TypeBased;
 using Wolverine.RabbitMq.Common;
+using Wolverine;
+using Wolverine.RabbitMQ;
 
 internal class Program
 {
@@ -66,22 +66,37 @@ internal class Program
                     });
                 });
 
-                services.AddRebus(cfg => cfg
-                    .Transport(t => t.UseRabbitMqAsOneWayClient(configuration.GetSection("RabbitMQ:ConnectionString").Value))
-                    .Routing(r => r.TypeBased().Map<CriticalEvent>("critical-event-queue")));
+                services.AddWolverine(opts =>
+                {
+                    opts.UseRabbitMq(new Uri(configuration.GetSection("RabbitMQ:ConnectionString").Value!)).AutoProvision();
+
+                    // Publish these message types to specific queues
+                    opts.PublishMessage<SampleEvent>().ToRabbitQueue("sample-event-queue");
+                    opts.PublishMessage<SampleDelayEvent>().ToRabbitQueue("sample-delay-event-queue");
+                    opts.PublishMessage<CriticalEvent>().ToRabbitQueue("critical-event-queue");
+                });
 
                 services.AddTransient<PublishSampleEventCommand>();
                 services.AddTransient<PublishSampleDelayEventCommand>();
                 services.AddTransient<PublishCriticalEventCommand>();
             }).Build();
 
-        var rootCommand = new RootCommand("Rebus RabbitMQ Publisher")
-        {
-            host.Services.GetRequiredService<PublishSampleEventCommand>(),
-            host.Services.GetRequiredService<PublishSampleDelayEventCommand>(),
-            host.Services.GetRequiredService<PublishCriticalEventCommand>()
-        };
+        await host.StartAsync();
 
-        return await rootCommand.Parse(args).InvokeAsync();
+        try
+        {
+            var rootCommand = new RootCommand("Wolverine RabbitMQ Publisher")
+            {
+                host.Services.GetRequiredService<PublishSampleEventCommand>(),
+                host.Services.GetRequiredService<PublishSampleDelayEventCommand>(),
+                host.Services.GetRequiredService<PublishCriticalEventCommand>()
+            };
+
+            return await rootCommand.Parse(args).InvokeAsync();
+        }
+        finally
+        {
+            await host.StopAsync();
+        }
     }
 }

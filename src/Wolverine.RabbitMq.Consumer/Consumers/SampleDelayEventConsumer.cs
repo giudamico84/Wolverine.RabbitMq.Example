@@ -1,11 +1,9 @@
 ﻿using Microsoft.Extensions.Logging;
-using Rebus.Handlers;
-using Rebus.Pipeline;
 using Wolverine.RabbitMq.Common;
 
 namespace Wolverine.RabbitMq.Consumer.Consumers
 {
-    public class SampleDelayEventConsumer : IHandleMessages<SampleDelayEvent>
+    public class SampleDelayEventConsumer
     {
         private readonly ILogger<SampleDelayEventConsumer> _logger;
 
@@ -16,11 +14,7 @@ namespace Wolverine.RabbitMq.Consumer.Consumers
 
         public Task Handle(SampleDelayEvent sampleDelayEvent)
         {
-            var context = MessageContext.Current;
-
-            //_logger.LogInformation("SampleEvent received: {Id} - {Description} - Attempt {Attempt} + {Redelivery}", sampleDelayEvent.Id, sampleDelayEvent.Description, context.GetRetryAttempt(), context.GetRedeliveryCount());
-
-            _logger.LogInformation("SampleEvent received: {Id} - {Description} - Attempt {Attempt} + {Redelivery}", sampleDelayEvent.Id, sampleDelayEvent.Description, 1, 1);
+            _logger.LogInformation("SampleEvent received: {Id} - {Description}", sampleDelayEvent.Id, sampleDelayEvent.Description);
 
             throw new Exception("Simulated exception to demonstrate retry mechanism.");
         }

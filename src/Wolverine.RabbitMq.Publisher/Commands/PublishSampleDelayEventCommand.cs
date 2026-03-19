@@ -1,15 +1,15 @@
 ﻿using Microsoft.Extensions.Logging;
-using Rebus.Bus;
 using System.CommandLine;
+using Wolverine;
 
 namespace Wolverine.RabbitMq.Publisher.Commands
 {
     public class PublishSampleDelayEventCommand : Command
     {
-        private readonly IBus _bus;
+        private readonly IMessageBus _bus;
         private readonly ILogger<PublishSampleDelayEventCommand> _logger;
 
-        public PublishSampleDelayEventCommand(IBus bus, ILogger<PublishSampleDelayEventCommand> logger) : base("publish-sample-delay-event", "Publishes a SampleDelayEvent to RabbitMQ")
+        public PublishSampleDelayEventCommand(IMessageBus bus, ILogger<PublishSampleDelayEventCommand> logger) : base("publish-sample-delay-event", "Publishes a SampleDelayEvent to RabbitMQ")
         {
             _bus = bus;
             _logger = logger;
@@ -29,7 +29,7 @@ namespace Wolverine.RabbitMq.Publisher.Commands
                     Description = $"Hello RabbitMQ {i}"
                 };
 
-                await _bus.Publish(message);
+                await _bus.PublishAsync(message);
                 _logger.LogInformation("Published SampleDelayEvent {Id} with description '{Description}'", message.Id, message.Description);
             }
         }
